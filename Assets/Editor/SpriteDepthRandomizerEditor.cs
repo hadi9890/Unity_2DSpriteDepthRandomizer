@@ -11,7 +11,7 @@ namespace _Scripts.LevelDesignTools.Editor
             base.OnInspectorGUI();
             var randomZ = (SpriteDepthRandomizer)target;
 
-            if (GUILayout.Button("Randomize Z"))
+            if (GUILayout.Button("Randomize All Children"))
             {
                 randomZ.RandomizeAllChildren();
             }

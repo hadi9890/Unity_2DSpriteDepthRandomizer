@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -16,14 +17,16 @@ namespace _Scripts.LevelDesignTools
         [Range(5, 50), SerializeField] private int max = 18;
 
         [Header("Options")]
-        [Tooltip("If true, only objects with Z = 0 will be randomized automatically."), SerializeField]
-        private bool onlyRandomizeNew = true;
-
         [Tooltip("Randomize the child's SpriteRenderer sorting order."), SerializeField]
         private bool randomizeSortingOrder = true;
 
         [Tooltip("Randomize the child's local Z position (mapped from the sorting order)."), SerializeField]
         private bool randomizeZPosition = true;
+
+        // Serialized as direct object references (not GlobalObjectId strings): a freshly
+        // duplicated child's GlobalObjectId can collide with its source until the scene is
+        // saved once, but its Transform reference is always distinct immediately.
+        [SerializeField, HideInInspector] private List<Transform> knownChildren = new List<Transform>();
         
         private void OnTransformChildrenChanged()
         {
@@ -39,17 +42,38 @@ namespace _Scripts.LevelDesignTools
         private void SyncChildren()
         {
 #if UNITY_EDITOR
-            // Group all changes into one Undo step
+            // Grouping all changes into one Undo step
             Undo.IncrementCurrentGroup();
             Undo.SetCurrentGroupName("Randomize Children");
             int group = Undo.GetCurrentGroup();
-            
-            // Detect and process newly added children
+
+            var currentChildren = new List<Transform>();
+            var newChildren = new List<Transform>();
+
+            // Only randomize children not already known: duplicates are new Transform
+            // instances the moment they're created, so reference identity reliably tells
+            // a fresh duplicate apart from the original it was copied from.
             foreach (Transform child in transform)
             {
-                // If "onlyRandomizeNew" is true, skip objects already moved off the zero-plane
-                if (onlyRandomizeNew && Mathf.Abs(child.localPosition.z) > 0.001f) continue;
-                ApplyRandomization(child);
+                currentChildren.Add(child);
+                if (!knownChildren.Contains(child)) newChildren.Add(child);
+            }
+
+            knownChildren = currentChildren;
+
+            if (newChildren.Count > 0)
+            {
+                // Deferred: Unity's own duplicate/paste handling re-applies the source's
+                // localPosition to the new child right after this callback returns, so a
+                // position write made here gets silently skipped. Waiting a tick lets
+                // that finalization finish first.
+                EditorApplication.delayCall += () =>
+                {
+                    foreach (var child in newChildren)
+                    {
+                        if (child) ApplyRandomization(child);
+                    }
+                };
             }
 
             Undo.CollapseUndoOperations(group);
@@ -92,14 +116,19 @@ namespace _Scripts.LevelDesignTools
             Undo.IncrementCurrentGroup();
             Undo.SetCurrentGroupName("Randomize Children");
             int group = Undo.GetCurrentGroup();
+            var currentChildren = new List<Transform>();
 #endif
 
             foreach (Transform child in transform)
             {
+#if UNITY_EDITOR
+                currentChildren.Add(child);
+#endif
                 ApplyRandomization(child);
             }
 
 #if UNITY_EDITOR
+            knownChildren = currentChildren;
             Undo.CollapseUndoOperations(group);
 #endif
         }
