@@ -38,7 +38,7 @@ Note: This only happens in **Edit Mode** — it's disabled during Play Mode, so 
 
 Two ways to force a full re-roll of every direct child, regardless of what's already been randomized:
 
-- Click **Randomize Z** in the Inspector (via the custom `SpriteDepthRandomizerEditor`).
+- Click **Randomize All Children** in the Inspector (via the custom `SpriteDepthRandomizerEditor`).
 - Right-click the component header (or the ⋮ menu) and choose **Randomize All Children Z** from the context menu.
 
 Both trigger the same `RandomizeAllChildren()` call and are fully undoable as a single step (Ctrl+Z / Cmd+Z reverts the whole batch at once, not one child at a time).
@@ -49,7 +49,7 @@ Both trigger the same `RandomizeAllChildren()` call and are fully undoable as a 
 2. Parent your sprites (each with a `SpriteRenderer`) under it.
 3. Set `Min` / `Max` to the sorting order range you want.
 4. Check/uncheck `Randomize Sorting Order` and `Randomize Z Position` depending on which you want affected.
-5. New children are randomized automatically as you build the scene; use the **Randomize Z** button or context menu entry any time you want to re-roll everything.
+5. New children are randomized automatically as you build the scene; use the **Randomize All Children** button or context menu entry any time you want to re-roll everything.
 
 ## Notes / limitations
 
