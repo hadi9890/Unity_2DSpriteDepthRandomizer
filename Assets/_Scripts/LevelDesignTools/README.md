@@ -24,7 +24,6 @@ Attach the `SpriteDepthRandomizer` component to a parent GameObject. Every direc
 - `Max` — upper bound (inclusive) of the random sorting order range.
 
 **Options**
-- `Only Randomize New` — when enabled (default), only children whose local Z is still exactly `0` get randomized automatically as the hierarchy changes. Children you've already randomized (or manually positioned) are left alone. Turn this off if you want every child re-rolled whenever the hierarchy changes.
 - `Randomize Sorting Order` — when enabled, the `SpriteRenderer.sortingOrder` of each candidate child is set to a random value in `[Min, Max]`.
 - `Randomize Z Position` — when enabled, each candidate child's local Z position is set based on that same random value, so sorting order and depth stay visually consistent with each other.
 
@@ -32,12 +31,12 @@ You can enable either option independently — e.g. randomize only sorting order
 
 ### Automatic randomization
 
-`SpriteDepthRandomizer` watches its own hierarchy while you're editing the scene. Any time a child is added, removed, or reordered under it, eligible children (per `Only Randomize New`) are automatically randomized.
+`SpriteDepthRandomizer` watches its own hierarchy while you're editing the scene. Any time a child is added, removed, or reordered under it, newly added children are automatically randomized; children it has already seen (tracked internally by Transform reference) are left alone, including duplicates (Ctrl+D) which are recognized as new immediately since they get a distinct Transform.
 Note: This only happens in **Edit Mode** — it's disabled during Play Mode, so runtime-spawned children (e.g. from a spawner) are never affected.
 
 ### Manual randomization
 
-Two ways to force a full re-roll of every direct child, regardless of `Only Randomize New`:
+Two ways to force a full re-roll of every direct child, regardless of what's already been randomized:
 
 - Click **Randomize Z** in the Inspector (via the custom `SpriteDepthRandomizerEditor`).
 - Right-click the component header (or the ⋮ menu) and choose **Randomize All Children Z** from the context menu.
