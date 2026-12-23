@@ -15,6 +15,11 @@ namespace _Scripts.LevelDesignTools.Editor
             {
                 randomZ.RandomizeAllChildren();
             }
+
+            if (GUILayout.Button("Randomize Selected Children"))
+            {
+                randomZ.RandomizeSelectedChildren();
+            }
         }
     }
 }
